@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EduVideo Studio</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #facc15;
+      --primary: #38bdf8;
+      --success: #4ade80;
+      --danger: #f87171;
+    }
+
+    *{ box-sizing: border-box; margin: 0; padding: 0; }
+
+    textarea {resize: vertical;}
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 16px 60px;
+      line-height: 1.5;
+    }
+
+    .container { max-width: 980px; margin: 0 auto; }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+    header h1 { font-size: 22px; color: var(--accent); letter-spacing: -0.02em; }
+    header p { font-size: 13px; color: var(--muted); }
+    .status-pill {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--primary);
+    }
+
+    /* Stepper */
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+    .step-tab {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 8px;
+      text-align: center;
+      cursor: pointer;
+    }
+    .step-tab .num {
+      display: inline-block;
+      width: 22px;
+      height: 22px;
+      line-height: 22px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--card);
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .step-tab .lbl { display: block; font-size: 12px; color: var(--muted); font-weight: 500; }
+    .step-tab.active { background: var(--card); border-color: var(--primary); }
+    .step-tab.active .num { background: var(--primary); color: #0b1120; }
+    .step-tab.active .lbl { color: var(--text); font-weight: 600; }
+    .step-tab.done .num { background: var(--success); color: #0b1120; }
+    .step-tab.done .lbl { color: var(--success); }
+
+    @media (max-width: 720px) {
+      .stepper { grid-template-columns: 1fr 1fr; }
+    }
+
+    /* Panels */
+    .panel {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+    }
+    .panel.active { display: block; }
+    .panel-title { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+    .panel-sub { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+
+    /* Form */
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    @media (max-width: 680px) { .grid-3, .grid-2 { grid-template-columns: 1fr; } }
+
+    .field { margin-bottom: 12px; }
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+    input, select, textarea {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); }
+    textarea.code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      min-height: 160px;
+      line-height: 1.45;
+    }
+
+    /* Buttons */
+    .actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 10px; }
+    button {
+      background: var(--primary);
+      color: #0b1120;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 18px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:hover { opacity: 0.9; }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+    button.accent { background: var(--accent); }
+    button.success { background: var(--success); }
+    button.danger { background: rgba(248, 113, 113, 0.15); color: var(--danger); border: 1px solid rgba(248, 113, 113, 0.35); }
+    button.ghost {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-weight: 600;
+    }
+    button.sm { padding: 6px 10px; font-size: 12px; }
+
+    /* Editable Beat & Script Cards */
+    .card-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .card-item-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 10px;
+    }
+    .card-item-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .badge {
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 700;
+      background: var(--bg);
+      color: var(--muted);
+    }
+    .badge.ok { background: rgba(74, 222, 128, 0.15); color: var(--success); }
+
+    .beat-edit-row {
+      display: grid;
+      grid-template-columns: 1fr 110px;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    @media (max-width: 600px) { .beat-edit-row { grid-template-columns: 1fr; } }
+
+    .step-preview {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+    .step-preview .sp-head { font-size: 10px; font-weight: 700; color: var(--muted); margin-bottom: 3px; }
+    .step-preview .sp-text { font-size: 13px; margin-bottom: 4px; }
+    .step-preview .sp-tex {
+      font-family: ui-monospace, monospace;
+      font-size: 12px;
+      color: var(--accent);
+      background: rgba(250, 204, 21, 0.08);
+      padding: 3px 7px;
+      border-radius: 4px;
+      display: inline-block;
+    }
+
+    details {
+      margin-top: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+    }
+    summary { cursor: pointer; font-size: 12px; color: var(--muted); font-weight: 600; }
+    details textarea { margin-top: 8px; }
+
+    .notice {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      display: none;
+    }
+    .notice.show { display: block; }
+    .notice.info { background: rgba(56, 189, 248, 0.12); color: var(--primary); border: 1px solid rgba(56, 189, 248, 0.3); }
+    .notice.ok { background: rgba(74, 222, 128, 0.12); color: var(--success); border: 1px solid rgba(74, 222, 128, 0.3); }
+    .notice.error { background: rgba(248, 113, 113, 0.12); color: var(--danger); border: 1px solid rgba(248, 113, 113, 0.3); }
+
+    video {
+      width: 100%;
+      max-height: 360px;
+      background: #000;
+      border-radius: 8px;
+      margin-top: 10px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>EduVideo Studio</h1>
+        <p>Batch pipeline: Outline → Edit All Beats → All Scripts & Audit → Render All → Final Video</p>
+      </div>
+      <div class="status-pill" id="globalStatus">Ready</div>
+    </header>
+
+    <nav class="stepper" id="stepper">
+      <div class="step-tab active" data-step="1" onclick="goStep(1)">
+        <span class="num">1</span>
+        <span class="lbl">Lesson Setup</span>
+      </div>
+      <div class="step-tab" data-step="2" onclick="goStep(2)">
+        <span class="num">2</span>
+        <span class="lbl">Edit All Beats</span>
+      </div>
+      <div class="step-tab" data-step="3" onclick="goStep(3)">
+        <span class="num">3</span>
+        <span class="lbl">Scripts & Audit</span>
+      </div>
+      <div class="step-tab" data-step="4" onclick="goStep(4)">
+        <span class="num">4</span>
+        <span class="lbl">Render Clips</span>
+      </div>
+      <div class="step-tab" data-step="5" onclick="goStep(5)">
+        <span class="num">5</span>
+        <span class="lbl">Final Video</span>
+      </div>
+    </nav>
+
+    <!-- STEP 1: Lesson Setup -->
+    <section class="panel active" id="panel-1">
+      <div class="panel-title">1. Describe your lesson</div>
+      <div class="panel-sub">Fill in the topic details and click <strong>Generate Lesson Outline</strong>.</div>
+
+      <div class="grid-3">
+        <div class="field">
+          <label for="board">Board</label>
+          <input id="board" value="MSBSHSE" />
+        </div>
+        <div class="field">
+          <label for="grade">Grade</label>
+          <input id="grade" value="10" />
+        </div>
+        <div class="field">
+          <label for="subject">Subject</label>
+          <select id="subject">
+            <option value="maths" selected>Maths</option>
+            <option value="science">Science</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="topic">Topic</label>
+          <input id="topic" value="Nature of Roots (Discriminant)" />
+        </div>
+        <div class="field">
+          <label for="duration_min">Target Duration (minutes)</label>
+          <input id="duration_min" type="number" min="1" max="20" value="8" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="notes">Key Points / Notes (optional)</label>
+        <textarea id="notes" rows="4" placeholder="Add custom prompts, examples, or instructions for the lesson...">Focus on D = b^2 - 4ac and the three cases: D > 0, D = 0, D < 0.</textarea>
+      </div>
+
+      <div class="notice" id="notice-1"></div>
+
+      <div class="actions">
+        <span></span>
+        <button class="accent" id="btnOutline" onclick="generateOutline()">Generate Lesson Outline →</button>
+      </div>
+    </section>
+
+    <!-- STEP 2: View & Edit All Beats -->
+    <section class="panel" id="panel-2">
+      <div class="panel-title">2. Review & edit all beats</div>
+      <div class="panel-sub">Edit any beat's title, duration, or goal right here. When you're happy, generate scripts for all beats in one click.</div>
+
+      <div id="beatsEditorList">
+        <p style="color: var(--muted); font-size: 13px;">No outline yet. Go back to Step 1 and generate one.</p>
+      </div>
+
+      <button class="ghost sm" onclick="addBeat()">+ Add Beat</button>
+
+      <div class="notice" id="notice-2"></div>
+
+      <div class="actions">
+        <button class="ghost" onclick="goStep(1)">← Back to Setup</button>
+        <button class="accent" id="btnGenAllBeats" onclick="generateAllScripts()">Generate Scripts for All Beats →</button>
+      </div>
+    </section>
+
+    <!-- STEP 3: All Scripts & Audit -->
+    <section class="panel" id="panel-3">
+      <div class="panel-title">3. Review all scripts & verify math</div>
+      <div class="panel-sub">Inspect every generated beat script below, run SymPy math verification on all beats, then generate Manim scenes.</div>
+
+      <div id="scriptsList">
+        <p style="color: var(--muted); font-size: 13px;">No scripts generated yet. Go back to Step 2.</p>
+      </div>
+
+      <div class="notice" id="notice-3"></div>
+
+      <div class="actions">
+        <button class="ghost" onclick="goStep(2)">← Back to Beats</button>
+        <div class="btn-group">
+          <button class="ghost" id="btnAuditAll" onclick="auditAllBeats()">1. Verify All Math (SymPy)</button>
+          <button class="accent" id="btnScenesAll" onclick="generateAllScenes()">2. Generate All Scenes →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 4: Render All Clips -->
+    <section class="panel" id="panel-4">
+      <div class="panel-title">4. Render all video clips</div>
+      <div class="panel-sub">Choose your render quality and render every scene clip. Clips appear below as they finish.</div>
+
+      <div class="grid-2" style="margin-bottom: 14px;">
+        <div class="field" style="margin-bottom:0;">
+          <label for="quality">Render Quality</label>
+          <select id="quality">
+            <option value="ql" selected>ql — 480p 15fps (Fast preview)</option>
+            <option value="qm">qm — 720p 30fps (Balanced)</option>
+            <option value="qh">qh — 1080p 60fps (Final HD)</option>
+          </select>
+        </div>
+        <div class="field" style="margin-bottom:0; display:flex; align-items:flex-end;">
+          <button class="success" style="width:100%;" id="btnRenderAll" onclick="renderAllScenes()">Render All Clips (MP4)</button>
+        </div>
+      </div>
+
+      <div id="scenesList">
+        <p style="color: var(--muted); font-size: 13px;">No scenes generated yet. Go back to Step 3.</p>
+      </div>
+
+      <div class="notice" id="notice-4"></div>
+
+      <div class="actions">
+        <button class="ghost" onclick="goStep(3)">← Back to Scripts</button>
+        <button class="accent" onclick="goStep(5)">Merge Final Video →</button>
+      </div>
+    </section>
+
+    <!-- STEP 5: Merge Final Video -->
+    <section class="panel" id="panel-5">
+      <div class="panel-title">5. Merge all clips into final video</div>
+      <div class="panel-sub">All rendered clips are listed in order below. Click <strong>Merge Final Video</strong> to combine them with FFmpeg.</div>
+
+      <div class="field">
+        <label for="clipPaths">Clips to Merge (one path per line)</label>
+        <textarea class="code" id="clipPaths" style="min-height: 120px;" placeholder="output/clips/scene_01.mp4"></textarea>
+      </div>
+
+      <button class="accent" id="btnMerge" onclick="mergeClips()">Merge Final Video</button>
+      <video id="finalPreview" controls></video>
+
+      <div class="notice" id="notice-5"></div>
+
+      <div class="actions">
+        <button class="ghost" onclick="goStep(4)">← Back to Clips</button>
+        <button class="ghost" onclick="goStep(1)">Start New Lesson</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    let beats = [];          // Editable outline beats array
+    let scripts = {};        // { beat_id: beat_script_dict }
+    let scenes = {};         // { beat_id: { saved_to, class_name, scene_code, clip_path? } }
+
+    function setStatus(text) {
+      document.getElementById("globalStatus").textContent = text;
+    }
+
+    function showNotice(step, msg, type = "info") {
+      const el = document.getElementById(`notice-${step}`);
+      el.textContent = msg;
+      el.className = `notice show ${type}`;
+    }
+
+    function clearNotice(step) {
+      document.getElementById(`notice-${step}`).className = "notice";
+    }
+
+    function goStep(stepNum) {
+      document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+      document.getElementById(`panel-${stepNum}`).classList.add("active");
+      document.querySelectorAll(".step-tab").forEach((tab) => {
+        tab.classList.toggle("active", Number(tab.dataset.step) === stepNum);
+      });
+    }
+
+    function markStepDone(stepNum) {
+      const tab = document.querySelector(`.step-tab[data-step="${stepNum}"]`);
+      if (tab) tab.classList.add("done");
+    }
+
+    function getUserInput() {
+      return {
+        board: document.getElementById("board").value.trim(),
+        grade: document.getElementById("grade").value.trim(),
+        subject: document.getElementById("subject").value,
+        topic: document.getElementById("topic").value.trim(),
+        duration_min: parseInt(document.getElementById("duration_min").value, 10) || 8,
+        notes: document.getElementById("notes").value.trim(),
+      };
+    }
+
+    function toMediaUrl(filePath) {
+      return "/media/" + filePath.replace(/\\/g, "/").replace(/^output\//, "");
+    }
+
+    async function postJSON(url, body) {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || "Request failed");
+      return data;
+    }
+
+    // ---------- STEP 1: Generate Outline ----------
+    async function generateOutline() {
+      const btn = document.getElementById("btnOutline");
+      btn.disabled = true;
+      setStatus("Generating outline...");
+      showNotice(1, "Asking the Architect agent to plan your lesson beats...", "info");
+      try {
+        const data = await postJSON("/api/outline", getUserInput());
+        beats = data.outline.beats || [];
+        scripts = {};
+        scenes = {};
+        renderBeatsEditor();
+        markStepDone(1);
+        clearNotice(1);
+        setStatus(`${beats.length} beats ready`);
+        goStep(2);
+      } catch (err) {
+        showNotice(1, "Error: " + err.message, "error");
+        setStatus("Error");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    // ---------- STEP 2: Edit All Beats ----------
+    function renderBeatsEditor() {
+      const container = document.getElementById("beatsEditorList");
+      if (!beats.length) {
+        container.innerHTML = `<p style="color:var(--muted);font-size:13px;">No beats yet. Click "+ Add Beat" or go back to Step 1.</p>`;
+        return;
+      }
+      container.innerHTML = "";
+      beats.forEach((beat, idx) => {
+        const card = document.createElement("div");
+        card.className = "card-item";
+        card.innerHTML = `
+          <div class="card-item-head">
+            <div class="card-item-title">
+              <span>Beat ${beat.beat_id}</span>
+              ${scripts[beat.beat_id] ? `<span class="badge ok">SCRIPT READY</span>` : ""}
+            </div>
+            <button class="danger sm" onclick="removeBeat(${idx})">Remove</button>
+          </div>
+          <div class="beat-edit-row">
+            <div class="field" style="margin-bottom:0;">
+              <label>Title</label>
+              <input value="${escapeHtml(beat.title || "")}" oninput="beats[${idx}].title = this.value" />
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label>Seconds</label>
+              <input type="number" min="15" max="300" value="${beat.target_sec || 60}" oninput="beats[${idx}].target_sec = parseInt(this.value, 10) || 60" />
+            </div>
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label>Goal / What to Teach</label>
+            <textarea rows="3" placeholder="Add custom instructions or specific examples for this beat..." oninput="beats[${idx}].goal = this.value">${escapeHtml(beat.goal || "")}</textarea>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function addBeat() {
+      const nextId = beats.length ? Math.max(...beats.map((b) => b.beat_id || 0)) + 1 : 1;
+      beats.push({ beat_id: nextId, title: `New Beat ${nextId}`, goal: "", target_sec: 60 });
+      renderBeatsEditor();
+    }
+
+    function removeBeat(idx) {
+      const removed = beats.splice(idx, 1)[0];
+      if (removed) {
+        delete scripts[removed.beat_id];
+        delete scenes[removed.beat_id];
+      }
+      renderBeatsEditor();
+    }
+
+    // ---------- STEP 2 -> 3: Generate ALL Scripts ----------
+    async function generateAllScripts() {
+      if (!beats.length) return showNotice(2, "Add or generate at least one beat first.", "error");
+      const btn = document.getElementById("btnGenAllBeats");
+      btn.disabled = true;
+      const userInput = getUserInput();
+
+      try {
+        let prevTitle = "";
+        for (let i = 0; i < beats.length; i++) {
+          const beat = beats[i];
+          setStatus(`Script ${i + 1}/${beats.length}...`);
+          showNotice(2, `Generating script for Beat ${beat.beat_id} (${i + 1} of ${beats.length}): ${beat.title}...`, "info");
+
+          const data = await postJSON("/api/beat", {
+            user_input: userInput,
+            beat,
+            prev_title: prevTitle,
+          });
+          scripts[beat.beat_id] = data.beat_script;
+          prevTitle = beat.title;
+        }
+        renderBeatsEditor();
+        renderScriptsList();
+        markStepDone(2);
+        clearNotice(2);
+        showNotice(3, `Generated scripts for all ${beats.length} beats. Click "Verify All Math (SymPy)" or continue to generate scenes.`, "ok");
+        setStatus("All scripts ready");
+        goStep(3);
+      } catch (err) {
+        showNotice(2, "Error: " + err.message, "error");
+        setStatus("Error");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    // ---------- STEP 3: Render & Audit All Scripts ----------
+    function renderScriptsList() {
+      const container = document.getElementById("scriptsList");
+      container.innerHTML = "";
+      beats.forEach((beat) => {
+        const script = scripts[beat.beat_id];
+        if (!script) return;
+        if (!Array.isArray(script.steps)) script.steps = [];
+
+        const stepsHtml = script.steps
+          .map(
+            (s, i) => `
+            <div class="step-preview">
+              <div class="card-item-head" style="margin-bottom:6px;">
+                <span class="sp-head" style="margin-bottom:0;">STEP ${i + 1}</span>
+                <button class="danger sm" onclick="removeScriptStep(${beat.beat_id}, ${i})">Remove</button>
+              </div>
+              <div class="field" style="margin-bottom:8px;">
+                <label>On-Screen Text</label>
+                <textarea rows="2" style="min-height:56px;" oninput="updateScriptStep(${beat.beat_id}, ${i}, 'on_screen_text', this.value)">${escapeHtml(s.on_screen_text || "")}</textarea>
+              </div>
+              <div class="field" style="margin-bottom:0;">
+                <label>LaTeX Equation (optional, no $ signs)</label>
+                <input style="font-family:ui-monospace,monospace;font-size:13px;color:var(--accent);" value="${escapeHtml(s.latex || "")}" oninput="updateScriptStep(${beat.beat_id}, ${i}, 'latex', this.value)" />
+              </div>
+            </div>`
+          )
+          .join("");
+
+        const card = document.createElement("div");
+        card.className = "card-item";
+        card.innerHTML = `
+       <div class="card-item-head">
+         <div class="card-item-title">
+           <span>Beat ${beat.beat_id}: ${escapeHtml(beat.title)}</span>
+           ${script.audited ? `<span class="badge ok">AUDITED</span>` : ""}
+         </div>
+         <button class="ghost sm" onclick="addScriptStep(${beat.beat_id})">+ Add Step</button>
+       </div>
+       ${stepsHtml || `<p style="color:var(--muted);font-size:12px;">No steps yet. Click "+ Add Step".</p>`}
+       <details>
+         <summary>Advanced: Edit Raw JSON</summary>
+         <textarea class="code" onchange="updateScriptJson(${beat.beat_id}, this.value)">${escapeHtml(JSON.stringify(script, null, 2))}</textarea>
+       </details>
+     `;
+        container.appendChild(card);
+      });
+    }
+
+    function updateScriptStep(beatId, stepIdx, field, value) {
+      if (!scripts[beatId] || !scripts[beatId].steps[stepIdx]) return;
+      scripts[beatId].steps[stepIdx][field] = value;
+      scripts[beatId].audited = false;
+    }
+
+    function addScriptStep(beatId) {
+      if (!scripts[beatId]) return;
+      if (!Array.isArray(scripts[beatId].steps)) scripts[beatId].steps = [];
+      scripts[beatId].steps.push({ on_screen_text: "", latex: "" });
+      scripts[beatId].audited = false;
+      renderScriptsList();
+    }
+
+    function removeScriptStep(beatId, stepIdx) {
+      if (!scripts[beatId] || !Array.isArray(scripts[beatId].steps)) return;
+      scripts[beatId].steps.splice(stepIdx, 1);
+      scripts[beatId].audited = false;
+      renderScriptsList();
+    }
+
+
+    function updateScriptJson(beatId, raw) {
+      try {
+        scripts[beatId] = JSON.parse(raw);
+        renderScriptsList();
+        clearNotice(3);
+      } catch (e) {
+        showNotice(3, `Invalid JSON in Beat ${beatId}: ${e.message}`, "error");
+      }
+    }
+
+    async function auditAllBeats() {
+      const btn = document.getElementById("btnAuditAll");
+      btn.disabled = true;
+      try {
+        for (let i = 0; i < beats.length; i++) {
+          const beat = beats[i];
+          const script = scripts[beat.beat_id];
+          if (!script) continue;
+          setStatus(`Auditing ${i + 1}/${beats.length}...`);
+          showNotice(3, `Auditing math for Beat ${beat.beat_id} (${i + 1} of ${beats.length})...`, "info");
+          const data = await postJSON("/api/audit", { beat_script: script });
+          scripts[beat.beat_id] = { ...data.verified_script, audited: true };
+        }
+        renderScriptsList();
+        showNotice(3, "All beat scripts verified with SymPy.", "ok");
+        setStatus("All audited");
+      } catch (err) {
+        showNotice(3, "Error: " + err.message, "error");
+        setStatus("Error");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    // ---------- STEP 3 -> 4: Generate ALL Scenes ----------
+    async function generateAllScenes() {
+      const btn = document.getElementById("btnScenesAll");
+      btn.disabled = true;
+      const subject = document.getElementById("subject").value;
+      try {
+        for (let i = 0; i < beats.length; i++) {
+          const beat = beats[i];
+          const script = scripts[beat.beat_id];
+          if (!script) continue;
+          setStatus(`Scene ${i + 1}/${beats.length}...`);
+          showNotice(3, `Generating Manim scene for Beat ${beat.beat_id} (${i + 1} of ${beats.length})...`, "info");
+          const className = `Beat${String(beat.beat_id).padStart(2, "0")}Scene`;
+          const data = await postJSON("/api/scene", {
+            subject,
+            verified_script: script,
+            class_name: className,
+          });
+          scenes[beat.beat_id] = {
+            saved_to: data.saved_to,
+            class_name: data.class_name,
+            scene_code: data.scene_code,
+            clip_path: scenes[beat.beat_id]?.clip_path || null,
+          };
+        }
+        renderScenesList();
+        markStepDone(3);
+        clearNotice(3);
+        showNotice(4, `All ${beats.length} Manim scene files are ready. Click "Render All Clips (MP4)".`, "ok");
+        setStatus("Scenes ready");
+        goStep(4);
+      } catch (err) {
+        showNotice(3, "Error: " + err.message, "error");
+        setStatus("Error");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    // ---------- STEP 4: Render ALL Clips ----------
+    function renderScenesList() {
+      const container = document.getElementById("scenesList");
+      container.innerHTML = "";
+      beats.forEach((beat) => {
+        const sc = scenes[beat.beat_id];
+        if (!sc) return;
+        const card = document.createElement("div");
+        card.className = "card-item";
+        card.id = `scene-card-${beat.beat_id}`;
+        card.innerHTML = `
+          <div class="card-item-head">
+            <div class="card-item-title">
+              <span>${sc.class_name} — ${escapeHtml(beat.title)}</span>
+              <span class="badge ${sc.clip_path ? "ok" : ""}" id="badge-${beat.beat_id}">
+                ${sc.clip_path ? "RENDERED" : "PENDING"}
+              </span>
+            </div>
+            <div class="btn-group">
+              <button class="ghost sm" onclick="saveSceneCode(${beat.beat_id})">Save Code</button>
+              <button class="ghost sm" id="rerender-btn-${beat.beat_id}" onclick="renderSingleScene(${beat.beat_id})">Re-render</button>
+            </div>
+          </div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">${escapeHtml(sc.saved_to)}</div>
+          <details>
+            <summary>View / Edit Manim Code (${escapeHtml(sc.saved_to)})</summary>
+            <textarea class="code" id="code-${beat.beat_id}" style="min-height:240px;" oninput="scenes[${beat.beat_id}].scene_code = this.value">${escapeHtml(sc.scene_code || "")}</textarea>
+          </details>
+          <video id="vid-${beat.beat_id}" controls ${sc.clip_path ? `style="display:block;" src="${toMediaUrl(sc.clip_path)}?t=${Date.now()}"` : ""}></video>
+          <details style="margin-top:8px;">
+            <summary>Voiceover &amp; Audio (Edge-TTS)</summary>
+            <div style="margin-top:10px;">
+              <div class="btn-group" style="margin-bottom:8px;">
+                <button class="ghost sm" onclick="generateNarration(${beat.beat_id})">1. Write Narration from Code</button>
+                <button class="ghost sm" onclick="generateAudio(${beat.beat_id})">2. Generate Voice (MP3)</button>
+                <button class="success sm" onclick="muxAudio(${beat.beat_id})">3. Attach Audio to Clip</button>
+              </div>
+              <div class="field" style="margin-bottom:8px;">
+                <label>Voice</label>
+                <select id="voice-${beat.beat_id}">
+                  <option value="en-IN-NeerjaNeural" selected>Neerja — Indian English (Female)</option>
+                  <option value="en-IN-PrabhatNeural">Prabhat — Indian English (Male)</option>
+                  <option value="en-US-AriaNeural">Aria — US English (Female)</option>
+                </select>
+              </div>
+              <textarea id="narration-${beat.beat_id}" rows="4" placeholder="Click '1. Write Narration from Code' or type your spoken script here..." oninput="scenes[${beat.beat_id}].narration = this.value">${escapeHtml(sc.narration || "")}</textarea>
+              <audio id="audio-${beat.beat_id}" controls style="width:100%;margin-top:8px;display:${sc.audio_path ? "block" : "none"};" ${sc.audio_path ? `src="${toMediaUrl(sc.audio_path)}?t=${Date.now()}"` : ""}></audio>
+            </div>
+          </details>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    async function saveSceneCode(beatId) {
+      const sc = scenes[beatId];
+      if (!sc) return;
+      showNotice(4, `Saving edits to ${sc.saved_to}...`, "info");
+      try {
+        await postJSON("/api/scene/save", {
+          scene_file: sc.saved_to,
+          scene_code: sc.scene_code,
+        });
+        showNotice(4, `Saved ${sc.saved_to}. Click "Re-render" to preview your changes.`, "ok");
+      } catch (err) {
+        showNotice(4, `Error saving ${sc.saved_to}: ${err.message}`, "error");
+      }
+    }
+
+
+    function updateSceneCard(beatId, state, clipPath = null) {
+      const badge = document.getElementById(`badge-${beatId}`);
+      const btn = document.getElementById(`rerender-btn-${beatId}`);
+      const video = document.getElementById(`vid-${beatId}`);
+
+      if (state === "rendering") {
+        if (badge) {
+          badge.textContent = "RENDERING...";
+          badge.className = "badge";
+        }
+        if (btn) btn.disabled = true;
+      } else if (state === "done" && clipPath) {
+        if (badge) {
+          badge.textContent = "RENDERED";
+          badge.className = "badge ok";
+        }
+        if (btn) btn.disabled = false;
+        if (video) {
+          video.src = toMediaUrl(clipPath) + "?t=" + Date.now();
+          video.style.display = "block";
+        }
+      } else if (state === "error") {
+        if (badge) {
+          badge.textContent = "ERROR";
+          badge.className = "badge";
+        }
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function renderSingleScene(beatId) {
+      const sc = scenes[beatId];
+      if (!sc) return;
+      const quality = document.getElementById("quality").value;
+      updateSceneCard(beatId, "rendering");
+      setStatus(`Rendering ${sc.class_name}...`);
+      showNotice(4, `Rendering ${sc.class_name}...`, "info");
+      try {
+        const data = await postJSON("/api/render", {
+          scene_file: sc.saved_to,
+          class_name: sc.class_name,
+          quality,
+        });
+        sc.clip_path = data.clip_path;
+        updateSceneCard(beatId, "done", data.clip_path);
+        syncClipPaths();
+        showNotice(4, `Rendered ${data.clip_path}`, "ok");
+        setStatus("Clip rendered");
+      } catch (err) {
+        updateSceneCard(beatId, "error");
+        showNotice(4, `Error rendering ${sc.class_name}: ${err.message}`, "error");
+        setStatus("Error");
+      }
+    }
+
+    async function renderAllScenes() {
+      const btn = document.getElementById("btnRenderAll");
+      btn.disabled = true;
+      const quality = document.getElementById("quality").value;
+      try {
+        for (let i = 0; i < beats.length; i++) {
+          const beat = beats[i];
+          const sc = scenes[beat.beat_id];
+          if (!sc) continue;
+          updateSceneCard(beat.beat_id, "rendering");
+          setStatus(`Rendering ${i + 1}/${beats.length}...`);
+          showNotice(4, `Rendering ${sc.class_name} (${i + 1} of ${beats.length})...`, "info");
+          const data = await postJSON("/api/render", {
+            scene_file: sc.saved_to,
+            class_name: sc.class_name,
+            quality,
+          });
+          sc.clip_path = data.clip_path;
+          updateSceneCard(beat.beat_id, "done", data.clip_path);
+          syncClipPaths();
+        }
+        markStepDone(4);
+        showNotice(4, "All clips rendered! Click \"Merge Final Video →\" to combine them.", "ok");
+        setStatus("All clips rendered");
+      } catch (err) {
+        showNotice(4, "Error: " + err.message, "error");
+        setStatus("Error");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+
+    function syncClipPaths() {
+      const paths = beats
+        .map((b) => scenes[b.beat_id]?.clip_path)
+        .filter(Boolean);
+      document.getElementById("clipPaths").value = paths.join("\n");
+    }
+
+    // ---------- STEP 5: Merge Final Video ----------
+    async function mergeClips() {
+      const clips = document
+        .getElementById("clipPaths")
+        .value.split("\n")
+        .map((s) => s.trim())
+        .filter(Boolean);
+      if (!clips.length) return showNotice(5, "No clips listed to merge.", "error");
+      const btn = document.getElementById("btnMerge");
+      btn.disabled = true;
+      setStatus("Merging video...");
+      showNotice(5, "Combining clips with FFmpeg...", "info");
+      try {
+        const data = await postJSON("/api/merge", {
+          clip_paths: clips,
+          final_filename: "final_video.mp4",
+        });
+        const video = document.getElementById("finalPreview");
+        video.src = toMediaUrl(data.final_video) + "?t=" + Date.now();
+        video.style.display = "block";
+        markStepDone(5);
+        showNotice(5, `Done! Final video saved to ${data.final_video}.`, "ok");
+        setStatus("Complete");
+      } catch (err) {
+        showNotice(5, "Error: " + err.message, "error");
+        setStatus("Error");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+
+    async function generateNarration(beatId) {
+      const sc = scenes[beatId];
+      const beat = beats.find((b) => b.beat_id === beatId);
+      if (!sc) return;
+      showNotice(4, `Writing spoken narration for ${sc.class_name}...`, "info");
+      try {
+        const data = await postJSON("/api/audio/script", {
+          beat_id: beatId,
+          title: beat?.title || "",
+          scene_code: sc.scene_code || "",
+        });
+        sc.narration = data.narration;
+        const box = document.getElementById(`narration-${beatId}`);
+        if (box) box.value = data.narration;
+        showNotice(4, `Narration ready for ${sc.class_name}. Edit if needed, then click "2. Generate Voice (MP3)".`, "ok");
+      } catch (err) {
+        showNotice(4, `Narration error: ${err.message}`, "error");
+      }
+    }
+
+    async function generateAudio(beatId) {
+      const sc = scenes[beatId];
+      if (!sc) return;
+      const text = (document.getElementById(`narration-${beatId}`)?.value || "").trim();
+      if (!text) return showNotice(4, "Write or generate narration text first.", "error");
+      const voice = document.getElementById(`voice-${beatId}`)?.value || "en-IN-NeerjaNeural";
+      showNotice(4, `Generating Edge-TTS audio for ${sc.class_name}...`, "info");
+      try {
+        const data = await postJSON("/api/audio/synthesize", {
+          beat_id: beatId,
+          text,
+          voice,
+          rate: "-5%",
+        });
+        sc.audio_path = data.audio_path;
+        const audioEl = document.getElementById(`audio-${beatId}`);
+        if (audioEl) {
+          audioEl.src = toMediaUrl(data.audio_path) + "?t=" + Date.now();
+          audioEl.style.display = "block";
+        }
+        showNotice(4, `Audio saved to ${data.audio_path}. Preview it or click "3. Attach Audio to Clip".`, "ok");
+      } catch (err) {
+        showNotice(4, `TTS error: ${err.message}`, "error");
+      }
+    }
+
+    async function muxAudio(beatId) {
+      const sc = scenes[beatId];
+      if (!sc || !sc.clip_path) return showNotice(4, "Render the video clip first before attaching audio.", "error");
+      if (!sc.audio_path) return showNotice(4, "Generate the MP3 voiceover first.", "error");
+      showNotice(4, `Attaching audio to ${sc.class_name}...`, "info");
+      try {
+        const data = await postJSON("/api/audio/mux", {
+          beat_id: beatId,
+          video_path: sc.clip_path,
+          audio_path: sc.audio_path,
+        });
+        sc.clip_path = data.voiced_clip_path;
+        updateSceneCard(beatId, "done", data.voiced_clip_path);
+        syncClipPaths();
+        showNotice(4, `Voiced clip ready: ${data.voiced_clip_path}`, "ok");
+      } catch (err) {
+        showNotice(4, `Mux error: ${err.message}`, "error");
+      }
+    }
+  </script>
+</body>
+</html>

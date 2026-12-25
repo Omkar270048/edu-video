@@ -1,0 +1,7 @@
+requests
+pydantic
+sympy
+fastapi
+uvicorn
+edge-tts
+google-genai
